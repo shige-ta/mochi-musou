@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#201c37">
+<title>餅つき無双 ｜ 新春15秒チャレンジ</title>
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:repeating-linear-gradient(45deg,#221e38 0 14px,#26213e 14px 28px);height:100dvh;display:grid;place-items:center;color:#fff6d9;font-family:"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;font-weight:900;overflow:hidden}
+main{position:relative;width:min(100vw,56.25dvh,520px);aspect-ratio:9/16;container-type:inline-size;text-align:center;box-shadow:0 0 50px #130d25}
+canvas,section{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+section{display:flex;flex-direction:column;align-items:center}
+[hidden]{display:none!important}
+small{margin-top:7%;font-size:3.6cqw;letter-spacing:.13em;background:#302039;padding:1% 5%;color:#ffdc88;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+h1{margin:1% 0 0;font-size:18cqw;line-height:1.3;letter-spacing:-.065em;transform:rotate(-5deg) skew(-6deg);paint-order:stroke fill;-webkit-text-stroke:1.65cqw #381c32;text-shadow:0 1.4cqw #381c32,0 2.3cqw #ffb335}
+em{font-style:normal;color:#ff4934}
+p{font-size:4.3cqw;margin:auto 0 3%;text-shadow:0 2px #311d30;background:#392132ed;padding:1% 4%;border-radius:2px}
+button{font:inherit;font-size:6cqw;color:white;border:1cqw solid #321b2e;background:#e93832;box-shadow:inset 0 1cqw #ff9071,inset 0 -1.6cqw #ab2134,0 1cqw #321b2e;text-shadow:0 .6cqw #852032;padding:3% 0 4%;width:79%;border-radius:3cqw;cursor:pointer}
+button:active{transform:translateY(1cqw)}
+footer{margin:4% 0 6%;font-size:3.7cqw;letter-spacing:.07em;text-shadow:0 2px #321b2e}
+#play{cursor:pointer}
+#hud{margin-top:6%;width:88%;background:#342038;border:1cqw solid #ffebaf;padding:2% 4%;display:flex;justify-content:space-between;align-items:center;font-size:4cqw}
+b{font-size:9cqw;color:#ffdc72;font-variant-numeric:tabular-nums}
+#bar{width:86%;height:2cqw;background:#ef4031;transform-origin:left}
+#level{font-size:6cqw;margin-top:2%;paint-order:stroke fill;-webkit-text-stroke:1.4cqw #342038}
+#play p{margin-bottom:14%;font-size:6cqw}
+#result{background:#20153299;justify-content:center}
+article{background:#fff4d6;color:#392036;width:86%;padding:5% 2%;border:1.4cqw solid #381e31;outline:1cqw solid #ffce66;font-size:4.6cqw}
+h2{font-size:6cqw;margin:0 0 2%}
+#height{font-size:10cqw;line-height:1.4;color:#d9302e}
+#luck{border-block:2px dashed #dfab73;margin:5%;padding:3% 0;color:#ac2230;font-size:5cqw}
+#share{background:#302039;box-shadow:none;text-shadow:none;font-size:4cqw;margin-top:4%}
+</style>
+<main>
+<canvas width="180" height="320" aria-hidden="true"></canvas>
+<section id="home">
+<small>◆ 新春・十五秒勝負 ◆</small>
+<h1>餅つき<em>無双</em></h1>
+<p>15秒連打で、餅を宇宙へ！</p>
+<button id="start">▶　いざ、餅つき！</button>
+<footer id="best"></footer>
+</section>
+<section id="play" hidden>
+<div id="hud"><span><b id="hits">0</b> 打</span><span>残り <b id="time">15.0</b> 秒</span></div>
+<div id="bar"></div><div id="level"></div>
+<p id="hint">画面のどこでも連打！</p>
+</section>
+<section id="result" hidden>
+<article>
+<h2 id="rank"></h2>
+<div id="height"></div>
+<div id="stats"></div>
+<div id="luck"></div>
+<button id="again">もう一度つく！</button>
+<button id="share">𝕏　結果をシェア</button>
+</article>
+</section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), c=document.querySelector('canvas').getContext('2d');
+const ink='#341f34',white='#fff9df',gold='#ffce51',red='#e53332';
+const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)};
+function oval(x,y,w,h,color){
+ for(let i=-h;i<=h;i++){
+  const r=Math.round(w*Math.sqrt(1-i*i/(h*h)));
+  rect(x-r,y+i,2*r+1,1,color)
+ }
+}
+function star(x,y,s,color){rect(x-s,y,2*s+1,1,color);rect(x,y-s,1,2*s+1,color);rect(x-1,y-1,3,3,color)}
+function cloud(x,y){
+ for(let [dx,dy,w] of [[0,0,45],[9,-3,29],[16,-6,14],[-6,4,27],[29,4,24]])rect(x+dx,y+dy,w,3,white)
+}
+function landscape(){
+ for(let [y,col] of [[0,'#e85649'],[57,'#ff8653'],[90,'#ffab60'],[121,'#ffcf75'],[148,'#ffe99a']])rect(0,y,180,182-y,col);
+ for(let i=0;i<20;i++){
+  c.beginPath();c.moveTo(90,127);
+  for(let a of [i*.314,i*.314+.134])c.lineTo(90+230*Math.cos(a),127+230*Math.sin(a));
+  c.fillStyle='#fff19e33';c.fill()
+ }
+ oval(92,119,42,42,'#fff4b3');
+ cloud(-9,84);cloud(133,73);cloud(122,113);cloud(-15,126);
+ for(let i=0;i<61;i++){
+  let w=9+Math.floor(i*1.32),x=90-w;
+  rect(x,101+i,w*2,1,'#62649b');rect(x,101+i,w+Math.floor(i*.43),1,'#8b91bc');
+  if(i<28)for(let j=-w;j<w;j++)if(i<14+Math.cos(j*.48)*5+Math.sin(j*.23)*4)rect(90+j,101+i,1,1,j<4?white:'#e6daee')
+ }
+ cloud(14,138);cloud(116,147);
+ for(let x=-5;x<200;x+=15)oval(x,178,18,18+Math.round(11*Math.cos(x*.07)),'#615279');
+ for(let x of [0,180]){
+  rect(x-4,136,8,56,ink);
+  for(let i=0;i<4;i++){
+   oval(x,134+i*15,13+i*5,12,'#173d48');oval(x,130+i*15,11+i*5,7,'#267062');
+   rect(x-9,125+i*15,19,3,'#9fb473')
+  }
+ }
+ for(let x=2;x<180;x+=22){rect(x,170,6,26,ink);rect(x+1,168,4,24,'#c33836');rect(x,167,6,3,gold)}
+ for(let y of [174,185]){rect(0,y,180,6,ink);rect(0,y,180,3,'#e44834')}
+ for(let y=194;y<320;y+=14){
+  rect(0,y,180,14,y<230?'#bd6841':'#814032');rect(0,y,180,2,'#eda759');rect(0,y+12,180,2,'#512738');
+  for(let x=-20;x<190;x+=55){rect(x+y%49,y,2,13,'#602e31');rect(x,y+6,24,1,'#93462f')}
+ }
+}
+const bg=document.createElement('canvas');bg.width=180;bg.height=320;landscape();bg.getContext('2d').drawImage(c.canvas,0,0);
+let mode='home',count=0,end=0,last=-1000,record=0,particles=[],sound,score,post;
+try{record=Number(localStorage.mochiBest)||0}catch{}
+el('best').textContent='自己ベスト　'+record+' 打';
+function sheep(t,f){
+ const y=Math.round(Math.sin(t/300)*1+f*4);
+ oval(58,211,35,5,'#733337');
+ c.save();c.translate(0,y);
+ for(let x of [43,64]){rect(x,193,13,17,ink);rect(x+2,195,9,9,'#f5bc83')}
+ oval(58,185,24,19,ink);oval(58,185,21,16,'#293f76');rect(41,186,35,6,red);
+ for(let edge of [3,0]){
+  for(let i=0;i<12;i++){
+   let x=55+Math.cos(i*Math.PI/6)*28,v=152+Math.sin(i*Math.PI/6)*23;
+   oval(x,v,11+edge,10+edge,edge?ink:white)
+  }
+  oval(55,152,30,25,edge?ink:white)
+ }
+ oval(60,158,24,18,ink);oval(60,158,22,16,'#ffcf95');
+ for(let x of [49,72]){
+  oval(x,157,3,5,ink);rect(x-1,154,2,2,white);rect(x-5,163,8,3,'#f7816b');
+  if(count>=40)for(let i=0;i<8;i++)rect(x-4+i,149+(x<60?i:7-i)*.5,2,2,ink)
+ }
+ rect(59,164,5,2,ink);rect(61,166,1,2,ink);rect(57,168,4,1,ink);rect(62,168,4,1,ink);
+ for(let x of [26,87]){
+  oval(x,151,11,12,ink);oval(x,151,9,10,'#cd7042');oval(x,149,8,8,'#ffb557');oval(x,151,5,6,'#904132');oval(x,152,3,4,gold)
+ }
+ rect(28,134,55,8,ink);rect(29,135,53,6,red);rect(31,136,49,1,'#ff9070');oval(58,138,7,6,white);oval(58,138,4,4,red);
+ c.translate(79,183);c.rotate(-.93+f*.82+Math.sin(t/350)*.04);
+ rect(-17,-4,78,9,ink);rect(-15,-2,73,5,'#e49351');
+ rect(36,-24,26,46,ink);rect(38,-22,22,42,'#b85b36');rect(40,-20,17,37,'#f4a550');rect(41,-20,4,35,'#ffdc80');
+ for(let v of [-17,10])rect(38,v,22,4,'#79393a');
+ for(let x of [-9,9]){oval(x,1,7,7,ink);oval(x,0,5,5,white)}
+ c.restore()
+}
+function mortar(f,lift){
+ oval(128,216,35,5,'#6a3034');
+ rect(105,185,46,33,ink);rect(108,188,40,27,'#b55c36');rect(112,190,28,25,'#e69142');
+ for(let x of [109,117,130,141])rect(x,191,2,23,'#9c4b32');
+ rect(102,203,52,6,ink);rect(103,204,50,3,gold);
+ oval(128,187,27,11,ink);oval(128,187,25,9,'#ffbe62');oval(128,187,21,6,'#743335');
+ let h=10-Math.round(f*7)+Math.min(8,Math.floor(count/15));
+ rect(116,187-lift,25,lift,white);oval(128,186-lift,18,h,white);
+ rect(117,188,21,2,'#f6caab')
+}
+function screen(next){
+ mode=next;
+ for(let id of ['home','play','result'])el(id).hidden=id!==next&&!(id==='play'&&next==='launch')
+}
+function begin(){
+ try{sound??=new AudioContext();sound.resume()}catch{}
+ count=0;particles=[];end=performance.now()+15000;screen('play');
+ el('hint').textContent='画面のどこでも連打！';el('hits').textContent=0;el('level').textContent='';el('time').textContent='15.0';el('bar').style.transform='scaleX(1)'
+}
+function strike(){
+ let now=performance.now();
+ if(mode!=='play'||now>=end)return;
+ count++;last=now;el('hits').textContent=count;
+ el('level').textContent=['','本気！','気合い全開！','超高速！','黄金覚醒！','餅つき無双！','宇宙級！'][Math.min(6,Math.floor(count/20))];
+ if(count===1)el('hint').textContent='その調子！';
+ if(count%20===0)el('hint').textContent=count>=120?'限界突破！':'あと20打で覚醒！';
+ if(count>20&&count%20===1)el('hint').textContent='どんどん連打！';
+ for(let i=0;i<9;i++)particles.push({t:now,x:Math.random()*90-45,y:Math.random()*55+16});
+ if(sound){
+  let o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime;
+  o.frequency.value=count%20?230:620;o.frequency.exponentialRampToValueAtTime(60,t+.09);
+  g.gain.value=.26;g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(sound.destination);o.start();o.stop(t+.13)
+ }
+}
+function finish(){
+ const title=['見習い餅つき師','町内の名人','富士越え職人','雲上の達人','成層圏の匠','天空の餅神','宇宙の餅神'][Math.min(6,Math.floor(count/20))];
+ const luck=['大吉　よく伸びる一年','福吉　笑う門に餅来たる','夢吉　願いがふくらむ','超大吉　運気は天井知らず','のんびり吉　こたつが吉'][Math.floor(Math.random()*5)];
+ record=Math.max(record,count);try{localStorage.mochiBest=record}catch{}
+ el('rank').textContent=title;el('height').textContent=score.toLocaleString('ja-JP')+' m';
+ el('stats').textContent=count+' 打　／　自己ベスト '+record+' 打';el('luck').textContent=luck;
+ post='【餅つき無双】15秒で'+count+'打！ 餅が'+score+'m伸びた！\n'+title+'｜'+luck+' #餅つき無双';
+ screen('result');el('again').focus({preventScroll:true})
+}
+function frame(t){
+ c.drawImage(bg,0,0);
+ const f=Math.max(0,1-Math.max(0,t-last)/125);
+ if(mode==='play'){
+  const left=Math.max(0,end-t);
+  el('time').textContent=(Math.ceil(left/100)/10).toFixed(1);el('bar').style.transform='scaleX('+left/15000+')';
+  if(!left){
+   screen('launch');score=Math.round(count**3/17);el('hint').textContent='記録は…';el('level').textContent='';el('time').textContent='0.0'
+  }
+ }
+ let lift=mode==='launch'?Math.round(Math.min(220,count*1.4+(count>=120?55:0))*Math.min(1,(t-end)**2/640000)):0;
+ if(count>=80)for(let i=0;i<20;i++)star(12+i*5,205-(t/9+i*47)%107,4,gold);
+ sheep(t,f);mortar(f,lift);
+ for(let i=0;i<12;i++)star((i*53+7)%180,5+(i*37+t/60)%118,2+Math.round(Math.sin(t/270+i)),white);
+ particles=particles.filter(p=>t-p.t<420);
+ for(let p of particles){let a=(t-p.t)/420;star(128+p.x*a,174-p.y*a+29*a*a,2,p.x>0?gold:white)}
+ if(mode==='launch'){
+  if(lift>170&&score>=100000){
+   rect(0,0,180,320,'#26204a');for(let i=0;i<50;i++)star(i*97%180,(i*43+t/8)%320,i%3,white);
+   oval(90,358,121,84,'#368ec3');rect(80,115,21,177,white);oval(90,115,19,21,white);
+   for(let x of [84,96])rect(x,109,3,5,ink);rect(88,117,5,2,ink)
+  }
+  if(t-end>1750)finish()
+ }
+ requestAnimationFrame(frame)
+}
+el('start').onclick=el('again').onclick=begin;
+el('play').onpointerdown=e=>{e.preventDefault();strike()};
+window.onkeydown=e=>{if(e.code==='Space'&&mode==='play'){e.preventDefault();if(!e.repeat)strike()}};
+window.oncontextmenu=e=>e.preventDefault();
+el('share').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post)+(location.hostname==='shige-ta.github.io'?'&url='+encodeURIComponent(location.origin+location.pathname):''),'_blank','noopener');
+requestAnimationFrame(frame)
+</script>
+</html>
