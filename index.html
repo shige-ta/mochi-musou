@@ -19,10 +19,10 @@ button{font:inherit;font-size:6cqw;color:white;border:1cqw solid #321b2e;backgro
 button:active{transform:translateY(1cqw)}
 footer{margin:4% 0 6%;font-size:3.7cqw;letter-spacing:.07em;text-shadow:0 2px #321b2e}
 #play{cursor:pointer}
-#hud{margin-top:6%;width:88%;background:#342038;border:1cqw solid #ffebaf;padding:2% 4%;display:flex;justify-content:space-between;align-items:center;font-size:4cqw}
+
 b{font-size:9cqw;color:#ffdc72;font-variant-numeric:tabular-nums}
-#bar{width:86%;height:2cqw;background:#ef4031;transform-origin:left}
-#level{font-size:6cqw;margin-top:2%;paint-order:stroke fill;-webkit-text-stroke:1.4cqw #342038}
+
+
 #play p{margin-bottom:14%;font-size:6cqw}
 #result{background:#20153299;justify-content:center}
 article{background:#fff4d6;color:#392036;width:86%;padding:5% 2%;border:1.4cqw solid #381e31;outline:1cqw solid #ffce66;font-size:4.6cqw}
@@ -38,30 +38,72 @@ em{color:#ff5034}
 small{background:#83190e;color:#ffe2a4}
 button{border:.5cqw solid #ffdc8f;border-radius:1cqw;box-shadow:0 1cqw #691300,inset 0 0 0 .8cqw #ad240d,inset 0 0 0 1cqw #f2b468;background:linear-gradient(#e33311,#a61106)}
 p{background:transparent;text-shadow:0 2px 4px #000,0 0 10px #000}
-#hud{background:#180c06cf;border:.45cqw solid #dfbc74}
+
 #result{background:#13090288}
 article{border-color:#641608;color:#321504}
+#play{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;background:linear-gradient(#310f0777,transparent 25%,transparent 66%,#200600a8 80%,#110604fa)}
+#hud{display:flex;justify-content:space-between;margin:5% 0 0;width:91%;align-items:flex-start;border:none;background:none;padding:0}
+#clock{text-align:left;text-shadow:0 2px 3px #341106;font-size:4cqw;letter-spacing:.12em}
+#time{display:block;letter-spacing:-.04em;line-height:1.12;font-size:13cqw;color:#fff6cf}
+#clock.urgent{background:#590900ba;padding:0 2%;border-radius:2cqw}
+.urgent #time{color:#ff8062}
+#ema{position:relative;width:24cqw;height:22cqw;display:flex;flex-direction:column;justify-content:center;padding-top:4cqw;font-size:3.2cqw;color:#6b290a;filter:drop-shadow(0 1cqw 1cqw #31120499);transform:rotate(4deg)}
+#ema:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 14%,#441600 0 1cqw,transparent 1.15cqw),repeating-linear-gradient(88deg,#9c4d0a0b 0 2px,transparent 3px 7px),linear-gradient(100deg,#e8a861,#ffeac0,#f6be72);clip-path:polygon(0 25%,50% 0,100% 25%,100% 100%,0 100%);border-bottom:1cqw solid #a15725}
+#hits{font-size:9cqw;color:#a5210a;line-height:1.03}
+#bar{margin-top:2.4%;height:.85cqw;width:90%;background:#ffe19a;box-shadow:0 0 3px #481600}
+#level{align-self:flex-end;margin-right:5%;font-size:4.5cqw;color:#ffedb0;text-shadow:0 2px 3px #270800,0 0 5px #280600,1px 1px #571000,-1px -1px #571000}
+#chain{color:#ffdc6d;font-size:8cqw}
+#callout{position:absolute;top:56%;font-size:6.4cqw;line-height:1.28;pointer-events:none;paint-order:stroke fill;-webkit-text-stroke:1.1cqw #371308;transform:rotate(-6deg);text-shadow:0 .8cqw #660f00}
+#callout.super{width:100%;top:51%;font-size:9cqw;color:#ffdf79;background:linear-gradient(90deg,transparent,#5c0300ed 15% 85%,transparent);padding:2% 0}
+#callout span{display:block;font-size:4.6cqw;color:#fff5ca}
+#deck{position:absolute;bottom:2%;width:96%;font-family:inherit}
+#hint{font: bold 3.7cqw/1.5 sans-serif;text-shadow:0 2px 3px #160902,0 0 7px #000;margin-bottom:1.8%;color:#fff4d3}
+#meter{display:flex;align-items:center;gap:2%;font-size:4cqw;color:#ffdd8c;margin:0 3% 2.4%}
+#track{flex:1;background:#150907;border:1px solid #e7b869;padding:2px;transform:skew(-16deg)}
+#fill{height:2.4cqw;background:linear-gradient(#fff7a3,#ffae00 45%,#f45200);transform-origin:left;transition:transform 80ms}
+#keys{display:flex;align-items:center;justify-content:space-evenly}
+#keys button{display:grid;place-items:center;width:21cqw;aspect-ratio:1;padding:0;border:.8cqw solid transparent;border-radius:50%;font-size:6.4cqw;letter-spacing:-.06em;color:#fff5d8;background:radial-gradient(ellipse at 45% 24%,#aa3720,#561209 68%,#260c05) padding-box,linear-gradient(125deg,#bb792b,#ffeabd,#955019,#ffdd80) border-box;box-shadow:inset 0 0 0 .7cqw #330b06,inset 0 0 0 1cqw #ffc66570,0 1.1cqw .6cqw #070100;text-shadow:0 .6cqw .7cqw #250600}
+#keys #ultimate{width:24cqw;font-size:8cqw;background:radial-gradient(#ffb527,#de3000 75%) padding-box,linear-gradient(#fffddd,#ffc324) border-box;box-shadow:0 0 5cqw #ff9700,inset 0 0 0 1cqw #900f04}
+#keys #ultimate:disabled{background:radial-gradient(#45302c,#180e0c) padding-box,linear-gradient(#937459,#533424) border-box;color:#b99c86;box-shadow:none;opacity:1;cursor:default}
+#keys button:active{transform:scale(.9)}
+#detail{font-size:3.8cqw;color:#9e3316;margin-top:2%}
+#play.launch #deck,#play.launch #level,#play.launch #callout{display:none}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
 </style>
 <main>
 <canvas width="540" height="960" aria-hidden="true"></canvas>
 <section id="home">
 <small>◆ 新春・十五秒勝負 ◆</small>
 <h1>餅つき<em>無双</em></h1>
-<p>15秒連打で、餅を宇宙へ！</p>
+<p>15秒連打！ 奥義で餅を宇宙へ！</p>
 <button id="start">▶　いざ、餅つき！</button>
 <footer id="best"></footer>
 </section>
 <section id="play" hidden>
-<div id="hud"><span><b id="hits">0</b> 打</span><span>残り <b id="time">15.0</b> 秒</span></div>
-<div id="bar"></div><div id="level"></div>
-<p id="hint">画面のどこでも連打！</p>
+<div id="hud">
+ <div id="clock"><b id="time">15.0</b>残り時間</div>
+ <div id="ema"><b id="hits">0</b>総打数</div>
+</div>
+<div id="bar"></div>
+<div id="level"><b id="chain">0</b> 連づき</div>
+<div id="callout"></div>
+<div id="deck">
+ <div id="hint"></div>
+ <div id="meter">もち力<div id="track"><div id="fill"></div></div></div>
+ <div id="keys">
+  <button data-move="0">つく</button>
+  <button data-move="1">返す</button>
+  <button data-move="2">こねる</button>
+  <button data-move="3" id="ultimate" disabled>奥義</button>
+ </div>
+</div>
 </section>
 <section id="result" hidden>
 <article>
 <h2 id="rank"></h2>
 <div id="height"></div>
 <div id="stats"></div>
-<div id="luck"></div>
+<div id="detail"></div><div id="luck"></div>
 <button id="again">もう一度つく！</button>
 <button id="share">𝕏　結果をシェア</button>
 </article>
@@ -92,7 +134,7 @@ function scene(t){
  }
  if(mode==='launch'){
   const a=Math.min(1,(t-end)/950);
-  const lift=a*a*Math.min(900,count*5+(count>=120?300:0));
+  const lift=a*a*Math.min(900,strength()*5+(strength()>=120?300:0));
   const x=280,y=845;
   let shine=c.createLinearGradient(x-45,0,x+45,0);
   shine.addColorStop(0,'#b88758');shine.addColorStop(.33,'#fffce8');shine.addColorStop(.67,'#fff4d5');shine.addColorStop(1,'#bd9162');
@@ -122,6 +164,15 @@ function scene(t){
   }
 
  }
+ if(mode==='play'&&t-flare<500){
+  const a=(t-flare)/500;
+  c.save();c.translate(273,705);c.globalAlpha=(1-a)*.85;
+  for(let i=0;i<36;i++){
+   c.rotate(Math.PI/18);c.fillStyle=i%2?'#ffd767':'#fff7cc';
+   c.beginPath();c.moveTo(0,95+a*360);c.lineTo(-6,230+a*405);c.lineTo(6,230+a*405);c.fill()
+  }
+  c.restore();
+ }
  particles=particles.filter(p=>t-p.t<430);
  for(const p of particles){
   const a=(t-p.t)/430;if(a<0)continue;
@@ -136,28 +187,74 @@ function screen(next){
  mode=next;
  for(let id of ['home','play','result'])el(id).hidden=id!==next&&!(id==='play'&&next==='launch')
 }
+const moves=['つく','返す','こねる'];
+const arts=['千杵乱れづき','富士山返し','鏡餅大噴火'];
+const jokes=['臼が悲鳴を上げた！','杵が先に正月休み！','もう米には戻れない','餅、成層圏へ。','正月が伸びる！'];
+const capacity=18;
+let chain=0,peak=0,power=0,bonus=0,casts=0,used=0,banner,lockedUntil=0,flare=-1000;
+const strength=()=>count+bonus;
+function notice(label,sub='',special=false){
+ const panel=el('callout');
+ if(!special&&performance.now()<lockedUntil)return;
+ panel.classList.toggle('super',special);
+ panel.textContent=label;
+ if(sub){const line=document.createElement('span');line.textContent=sub;panel.append(line)}
+ banner?.cancel();
+ const duration=special?900:560;
+ if(special)lockedUntil=performance.now()+duration;
+ banner=panel.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.76},{opacity:0}],{duration,fill:'forwards'});
+}
+function gauge(){
+ const full=power===capacity;
+ el('fill').style.transform='scaleX('+power/capacity+')';
+ el('ultimate').disabled=!full;
+ el('hint').textContent=full?'もち力満タン！ 右の「奥義」を押せ！':used===0?'3種で急速チャージ！ 同じ技の連打もOK':moves.filter((_,i)=>!(used&(1<<i))).join('・')+' でつなげ！　3種で もち力＋3';
+}
 function begin(){
  try{sound??=new AudioContext();sound.resume()}catch{}
- count=0;swing=last=-1000;queued=false;particles=[];end=performance.now()+15000;screen('play');
- el('hint').textContent='画面のどこでも連打！';el('hits').textContent=0;el('level').textContent='';el('time').textContent='15.0';el('bar').style.transform='scaleX(1)'
+ count=chain=peak=power=bonus=casts=used=lockedUntil=0;
+ swing=last=flare=-1000;queued=false;particles=[];end=performance.now()+15000;
+ banner?.cancel();el('callout').textContent='';el('callout').className='';
+ el('play').classList.remove('launch');el('clock').classList.remove('urgent');
+ el('chain').textContent=el('hits').textContent=0;
+ el('time').textContent='15.0';el('bar').style.transform='scaleX(1)';
+ gauge();screen('play');
 }
-function strike(){
- let now=performance.now();
+function strike(move=0){
+ const now=performance.now();
  if(mode!=='play'||now>=end)return;
- count++;last=now;el('hits').textContent=count;
- el('level').textContent=['','本気！','気合い全開！','超高速！','黄金覚醒！','餅つき無双！','宇宙級！'][Math.min(6,Math.floor(count/20))];
- if(count===1)el('hint').textContent='その調子！';
- if(count%20===0)el('hint').textContent=count>=120?'限界突破！':'あと20打で覚醒！';
- if(count>20&&count<120&&count%20===1)el('hint').textContent='どんどん連打！';
+ const special=move===3;
+ if(special&&power<capacity)return;
+ if(now-last>650)chain=0;
+ peak=Math.max(peak,++chain);
+ el('chain').textContent=chain;
+ el('hits').textContent=++count;last=now;
+ if(special){
+  const extra=8+Math.min(2,casts)*2;
+  bonus+=extra;power=used=0;flare=now;
+  notice(arts[casts++%arts.length],'秘伝の奥義　高さに＋'+extra+'打分',true);
+  swing=now;queued=false;
+ }else{
+  used|=1<<move;
+  const trio=used===7;
+  if(trio)used=0;
+  const before=power;
+  power=Math.min(capacity,power+1+(trio?3:0));
+  if(before<capacity&&power===capacity)notice('奥義解禁！');
+  else if(count%15===0)notice(jokes[(count/15-1)%jokes.length]);
+  else if(trio)notice('もちもち三拍子！','もち力＋3');
+  else if(chain===1||chain%5===0)notice(['よいしょ！','くるりん返し！','こねくり回せ！'][move]);
+ }
+ gauge();
  if(now-swing>=190){swing=now;queued=false}else if(now-swing>60)queued=true;
- for(let i=0;i<12;i++)particles.push({t:now+35,x:Math.random()*700-350,y:150+Math.random()*530,size:2+Math.random()*5,color:count>=80&&i%2?'#ffcb53':'#fff8de'});
+ for(let i=0;i<(special?68:12);i++)particles.push({t:now+35,x:Math.random()*700-350,y:150+Math.random()*530,size:2+Math.random()*5,color:special?'#ffcf4e':['#fff8de','#ffa555','#ffcb53'][move]});
  if(particles.length>180)particles.splice(0,particles.length-180);
  if(sound&&sound.state==='running'){
   const t=sound.currentTime+.035;
   // Low wooden thud and short, higher impact transient.
   for(const [hz,volume,duration] of [[155,.23,.145],[435,.058,.054],[890,.022,.032]]){
    const tone=sound.createOscillator(),gain=sound.createGain();
-   tone.frequency.setValueAtTime(hz,t);
+   tone.frequency.setValueAtTime(hz*(special?.52:1+move*.18),t);
    tone.frequency.exponentialRampToValueAtTime(hz*.42,t+duration);
    gain.gain.setValueAtTime(volume,t);
    gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
@@ -167,20 +264,23 @@ function strike(){
  }
 }
 function finish(){
- const title=['見習い餅つき師','町内の名人','富士越え職人','雲上の達人','成層圏の匠','天空の餅神','宇宙の餅神'][Math.min(6,Math.floor(count/20))];
+ const title=['見習い餅つき師','町内の名人','富士越え職人','雲上の達人','成層圏の匠','天空の餅神','宇宙の餅神'][Math.min(6,Math.floor(strength()/20))];
  const luck=['大吉　よく伸びる一年','福吉　笑う門に餅来たる','夢吉　願いがふくらむ','超大吉　運気は天井知らず','のんびり吉　こたつが吉'][Math.floor(Math.random()*5)];
  record=Math.max(record,count);try{localStorage.mochiBest=record}catch{}
  el('rank').textContent=title;el('height').textContent=score.toLocaleString('ja-JP')+' m';
  el('stats').textContent=count+' 打　／　自己ベスト '+record+' 打';el('luck').textContent=luck;
- post='【餅つき無双】15秒で'+count+'打！ 餅が'+score+'m伸びた！\n'+title+'｜'+luck+' #餅つき無双';
+ el('detail').textContent='最大 '+peak+'連づき ／ 奥義 '+casts+'回（＋'+bonus+'打分）';
+ post='【餅つき無双】15秒で'+count+'打、奥義'+casts+'回！ 餅が'+score+'m伸びた！\n'+title+'｜'+luck+' #餅つき無双';
  screen('result');el('again').focus({preventScroll:true})
 }
 function frame(t){
  if(mode==='play'){
   const left=Math.max(0,end-t);
+  el('clock').classList.toggle('urgent',left<=3000);
+  if(chain&&t-last>650){chain=0;el('chain').textContent=0}
   el('time').textContent=(Math.ceil(left/100)/10).toFixed(1);el('bar').style.transform='scaleX('+left/15000+')';
   if(!left){
-   screen('launch');score=Math.round(count**3/17);el('hint').textContent='記録は…';el('level').textContent='';el('time').textContent='0.0'
+   screen('launch');score=Math.round(strength()**3/17);el('play').classList.add('launch');el('ultimate').disabled=true;el('time').textContent='0.0'
   }
  }
  scene(t);
@@ -188,8 +288,20 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 el('start').onclick=el('again').onclick=begin;
-el('play').onpointerdown=e=>{e.preventDefault();strike()};
-window.onkeydown=e=>{if(e.code==='Space'&&mode==='play'){e.preventDefault();if(!e.repeat)strike()}};
+el('play').onpointerdown=e=>{
+ if(e.button!==0)return;
+ e.preventDefault();
+ const key=e.target.closest('button');
+ if(key?.disabled)return;
+ strike(Number(key?.dataset.move??0));
+};
+for(const key of document.querySelectorAll('#keys button')){
+ key.onclick=e=>{if(e.detail===0)strike(Number(key.dataset.move))};
+}
+window.onkeydown=e=>{
+ const move={Space:0,Digit1:0,Digit2:1,Digit3:2,Digit4:3}[e.code];
+ if(move!==undefined&&mode==='play'){e.preventDefault();if(!e.repeat)strike(move)}
+};
 window.oncontextmenu=e=>e.preventDefault();
 el('share').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post)+(location.hostname==='shige-ta.github.io'?'&url='+encodeURIComponent(location.origin+location.pathname):''),'_blank','noopener');
 photo.onload=()=>{previous='';el('start').disabled=false};
