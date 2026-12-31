@@ -23,7 +23,7 @@ footer{margin:4% 0 6%;font-size:3.7cqw;letter-spacing:.07em;text-shadow:0 2px #3
 b{font-size:9cqw;color:#ffdc72;font-variant-numeric:tabular-nums}
 #bar{width:86%;height:2cqw;background:#ef4031;transform-origin:left}
 #level{font-size:6cqw;margin-top:2%;paint-order:stroke fill;-webkit-text-stroke:1.4cqw #342038}
-#play p{margin-bottom:3%;font-size:5cqw}
+#play p{margin-bottom:14%;font-size:6cqw}
 #result{background:#20153299;justify-content:center}
 article{background:#fff4d6;color:#392036;width:86%;padding:5% 2%;border:1.4cqw solid #381e31;outline:1cqw solid #ffce66;font-size:4.6cqw}
 h2{font-size:6cqw;margin:0 0 2%}
@@ -70,64 +70,30 @@ article{border-color:#641608;color:#321504}
 <script>
 'use strict';
 const el=id=>document.getElementById(id), c=document.querySelector('canvas').getContext('2d');
-const bg=new Image(), sheets=Array.from({length:5},()=>new Image());
-const startButton=el('start');
-startButton.disabled=true;
-startButton.textContent='準備中…';
-function loadImage(image,path){
- return new Promise((resolve,reject)=>{
-  image.onload=resolve;image.onerror=reject;image.src=path;
- });
-}
-Promise.all([loadImage(bg,'dawn.webp'),...sheets.map((sheet,i)=>loadImage(sheet,'swing'+i+'.webp'))])
- .then(()=>{
-  ready=true;
-  startButton.disabled=false;
-  startButton.textContent='▶　いざ、餅つき！';
- }).catch(()=>{
-  startButton.textContent='再読み込み';startButton.disabled=false;
-  startButton.onclick=()=>location.reload();
- });
-let ready=false,mode='home',count=0,end=0,last=-1000,record=0,particles=[],sound,score,post;
-let swing=-1,period=410,pending=false,hit=false,tempo=410,impactAt=-1000;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function startSwing(now){
- swing=now;period=tempo;pending=false;hit=false;
-}
-function poseAt(t){
- if(swing<0)return 0;
- const down=period*.37;
- let elapsed=Math.max(0,t-swing);
- if(elapsed>=down&&!hit){
-  hit=true;impactAt=t;impact(t);
- }
- if(elapsed>=period){
-  if(pending&&mode==='play'){
-   startSwing(Math.max(swing+period,t-20));elapsed=t-swing;
-  }else{
-   swing=-1;return 0;
-  }
- }
- const phase=elapsed/period;
- // Accelerate into contact. Pause briefly as the rice compresses,
- // then recover with a smooth change of direction at the top.
- if(phase<.37)return Math.round(24*(1-Math.cos(phase/.37*Math.PI/2)));
- if(phase<.45)return 24;
- return Math.round(12+12*Math.cos((phase-.45)/.55*Math.PI));
-}
+const photo=new Image();
+photo.src='festival.webp';
+el('start').disabled=true;
+photo.onerror=()=>{el('start').textContent='再読み込み';el('start').disabled=false;el('start').onclick=()=>location.reload()};
+let mode='home',count=0,end=0,last=-1000,record=0,particles=[],sound,score,post;
+let swing=-1000,queued=false,previous='';
+// Keep every tap in the score while giving the mallet time to finish a swing.
 function scene(t){
- if(!ready||mode==='result')return;
- if(mode==='home'&&scene.painted)return;
- scene.painted=true;
- const pose=poseAt(t),age=t-impactAt;
- const jolt=reduced?0:age<130?5*Math.sin(age*.065)*Math.exp(-age/63):0;
- c.drawImage(bg,0,0,540,960);
- const sheet=sheets[Math.floor(pose/5)];
- c.drawImage(sheet,pose%5*432,0,432,600,0,210+jolt,540,750);
+ const age=t-swing;
+ if(queued&&age>=190&&mode==='play'){swing=t;queued=false}
+ const dt=t-swing;
+ const pose=mode==='launch'?2:dt<48?1:dt<135?2:dt<190?1:0;
+ const key=mode+pose;
+ if(key===previous&&mode!=='launch'&&!particles.length&&t-last>500)return;
+ previous=key;
+ c.clearRect(0,0,540,960);
+ if(photo.naturalWidth){
+  const w=photo.naturalWidth/3,h=photo.naturalHeight;
+  c.drawImage(photo,Math.round(pose*w)+2,0,Math.floor(w)-4,h,0,0,540,960);
+ }
  if(mode==='launch'){
   const a=Math.min(1,(t-end)/950);
   const lift=a*a*Math.min(900,count*5+(count>=120?300:0));
-  const x=300,y=817;
+  const x=280,y=845;
   let shine=c.createLinearGradient(x-45,0,x+45,0);
   shine.addColorStop(0,'#b88758');shine.addColorStop(.33,'#fffce8');shine.addColorStop(.67,'#fff4d5');shine.addColorStop(1,'#bd9162');
   c.fillStyle=shine;c.beginPath();
@@ -160,7 +126,7 @@ function scene(t){
  for(const p of particles){
   const a=(t-p.t)/430;if(a<0)continue;
   c.fillStyle=p.color;c.globalAlpha=1-a*a;
-  c.beginPath();c.ellipse(300+p.x*a,815-p.y*a+295*a*a,p.size,p.size*.53,a*9,0,7);c.fill()
+  c.beginPath();c.ellipse(285+p.x*a,830-p.y*a+295*a*a,p.size,p.size*.53,a*9,0,7);c.fill()
  }
  c.globalAlpha=1;
 }
@@ -172,34 +138,22 @@ function screen(next){
 }
 function begin(){
  try{sound??=new AudioContext();sound.resume()}catch{}
- count=0;swing=-1;last=impactAt=-1000;pending=false;tempo=410;particles=[];end=performance.now()+15000;screen('play');
+ count=0;swing=last=-1000;queued=false;particles=[];end=performance.now()+15000;screen('play');
  el('hint').textContent='画面のどこでも連打！';el('hits').textContent=0;el('level').textContent='';el('time').textContent='15.0';el('bar').style.transform='scaleX(1)'
 }
 function strike(){
  let now=performance.now();
  if(mode!=='play'||now>=end)return;
- const gap=now-last;
- tempo=gap>420?410:Math.max(165,Math.min(380,gap*1.24));
- if(swing<0)startSwing(now);
- else{
-  pending=true;
-  if(tempo<period){
-   // Adapt to faster tapping without jumping to a different pose.
-   swing=now-(now-swing)*tempo/period;
-   period=tempo;
-  }
- }
  count++;last=now;el('hits').textContent=count;
  el('level').textContent=['','本気！','気合い全開！','超高速！','黄金覚醒！','餅つき無双！','宇宙級！'][Math.min(6,Math.floor(count/20))];
  if(count===1)el('hint').textContent='その調子！';
  if(count%20===0)el('hint').textContent=count>=120?'限界突破！':'あと20打で覚醒！';
  if(count>20&&count<120&&count%20===1)el('hint').textContent='どんどん連打！';
-}
-function impact(now){
- for(let i=0;i<12;i++)particles.push({t:now,x:Math.random()*700-350,y:150+Math.random()*530,size:2+Math.random()*5,color:count>=80&&i%2?'#ffcb53':'#fff8de'});
+ if(now-swing>=190){swing=now;queued=false}else if(now-swing>60)queued=true;
+ for(let i=0;i<12;i++)particles.push({t:now+35,x:Math.random()*700-350,y:150+Math.random()*530,size:2+Math.random()*5,color:count>=80&&i%2?'#ffcb53':'#fff8de'});
  if(particles.length>180)particles.splice(0,particles.length-180);
  if(sound&&sound.state==='running'){
-  const t=sound.currentTime;
+  const t=sound.currentTime+.035;
   // Low wooden thud and short, higher impact transient.
   for(const [hz,volume,duration] of [[155,.23,.145],[435,.058,.054],[890,.022,.032]]){
    const tone=sound.createOscillator(),gain=sound.createGain();
@@ -224,10 +178,9 @@ function finish(){
 function frame(t){
  if(mode==='play'){
   const left=Math.max(0,end-t);
-  const clock=(Math.ceil(left/100)/10).toFixed(1);
-  if(el('time').textContent!==clock)el('time').textContent=clock;el('bar').style.transform='scaleX('+left/15000+')';
+  el('time').textContent=(Math.ceil(left/100)/10).toFixed(1);el('bar').style.transform='scaleX('+left/15000+')';
   if(!left){
-   pending=false;screen('launch');score=Math.round(count**3/17);el('hint').textContent='記録は…';el('level').textContent='';el('time').textContent='0.0'
+   screen('launch');score=Math.round(count**3/17);el('hint').textContent='記録は…';el('level').textContent='';el('time').textContent='0.0'
   }
  }
  scene(t);
@@ -239,7 +192,7 @@ el('play').onpointerdown=e=>{e.preventDefault();strike()};
 window.onkeydown=e=>{if(e.code==='Space'&&mode==='play'){e.preventDefault();if(!e.repeat)strike()}};
 window.oncontextmenu=e=>e.preventDefault();
 el('share').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post)+(location.hostname==='shige-ta.github.io'?'&url='+encodeURIComponent(location.origin+location.pathname):''),'_blank','noopener');
-
+photo.onload=()=>{previous='';el('start').disabled=false};
 requestAnimationFrame(frame)
 </script>
 </html>
